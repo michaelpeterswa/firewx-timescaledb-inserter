@@ -39,6 +39,28 @@
         "sort": 1,
         "current": {},
         "hide": 0
+      },
+      {
+        "name": "interval_main",
+        "label": "Interval",
+        "type": "interval",
+        "query": "1h,3h,6h,12h,1d,7d,30d",
+        "auto": true,
+        "auto_count": 300,
+        "auto_min": "1h",
+        "current": { "text": "auto", "value": "$__auto_interval_interval_main", "selected": true },
+        "options": [
+          { "text": "auto", "value": "$__auto_interval_interval_main", "selected": true },
+          { "text": "1h", "value": "1h", "selected": false },
+          { "text": "3h", "value": "3h", "selected": false },
+          { "text": "6h", "value": "6h", "selected": false },
+          { "text": "12h", "value": "12h", "selected": false },
+          { "text": "1d", "value": "1d", "selected": false },
+          { "text": "7d", "value": "7d", "selected": false },
+          { "text": "30d", "value": "30d", "selected": false }
+        ],
+        "refresh": 2,
+        "hide": 0
       }
     ]
   },
@@ -51,6 +73,7 @@
     {
       "type": "stat",
       "title": "Energy Release Component",
+      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "fieldConfig": {
@@ -81,13 +104,14 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", energy_release_component FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), last(energy_release_component, time) AS \"Energy Release\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
         }
       ]
     },
     {
       "type": "stat",
       "title": "Burning Index",
+      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "fieldConfig": {
@@ -118,13 +142,14 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", burning_index FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), last(burning_index, time) AS \"Burning Index\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
         }
       ]
     },
     {
       "type": "stat",
       "title": "Spread Component",
+      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "fieldConfig": {
@@ -155,13 +180,14 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", spread_component FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), last(spread_component, time) AS \"Spread\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
         }
       ]
     },
     {
       "type": "stat",
       "title": "Ignition Component",
+      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "fieldConfig": {
@@ -194,13 +220,14 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", ignition_component FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), last(ignition_component, time) AS \"Ignition\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
         }
       ]
     },
     {
       "type": "timeseries",
       "title": "Fire danger indices",
+      "description": "Peak (MAX) value per ${interval_main} bucket.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 5 },
       "fieldConfig": {
@@ -216,7 +243,7 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", spread_component AS \"Spread\", energy_release_component AS \"Energy Release\", burning_index AS \"Burning Index\", ignition_component AS \"Ignition\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), MAX(spread_component) AS \"Spread\", MAX(energy_release_component) AS \"Energy Release\", MAX(burning_index) AS \"Burning Index\", MAX(ignition_component) AS \"Ignition\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
         }
       ]
     },
@@ -228,6 +255,7 @@
     {
       "type": "timeseries",
       "title": "Dead fuel moisture",
+      "description": "Driest (MIN) value per ${interval_main} bucket.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
       "fieldConfig": {
@@ -243,13 +271,14 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", dead_fuel_moisture_1hr AS \"1-hr\", dead_fuel_moisture_10hr AS \"10-hr\", dead_fuel_moisture_100hr AS \"100-hr\", dead_fuel_moisture_1000hr AS \"1000-hr\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), MIN(dead_fuel_moisture_1hr) AS \"1-hr\", MIN(dead_fuel_moisture_10hr) AS \"10-hr\", MIN(dead_fuel_moisture_100hr) AS \"100-hr\", MIN(dead_fuel_moisture_1000hr) AS \"1000-hr\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' GROUP BY 1 ORDER BY 1"
         }
       ]
     },
     {
       "type": "timeseries",
       "title": "Live fuel moisture",
+      "description": "Driest (MIN) value per ${interval_main} bucket.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
       "fieldConfig": {
@@ -265,7 +294,7 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", live_fuel_moisture_herbaceous AS \"Herbaceous\", live_fuel_moisture_woody AS \"Woody\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), MIN(live_fuel_moisture_herbaceous) AS \"Herbaceous\", MIN(live_fuel_moisture_woody) AS \"Woody\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' GROUP BY 1 ORDER BY 1"
         }
       ]
     },
@@ -277,6 +306,7 @@
     {
       "type": "timeseries",
       "title": "Keetch-Byram Drought Index",
+      "description": "Peak (MAX) value per ${interval_main} bucket.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 24 },
       "fieldConfig": {
@@ -294,13 +324,14 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", kbdi AS \"KBDI\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), MAX(kbdi) AS \"KBDI\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' GROUP BY 1 ORDER BY 1"
         }
       ]
     },
     {
       "type": "timeseries",
       "title": "Growing Season Index",
+      "description": "Mean (AVG) value per ${interval_main} bucket.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 24 },
       "fieldConfig": {
@@ -318,7 +349,7 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time AS \"time\", gsi AS \"GSI\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), AVG(gsi) AS \"GSI\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' GROUP BY 1 ORDER BY 1"
         }
       ]
     }
