@@ -1,0 +1,326 @@
+{
+  "title": "Fire Weather",
+  "uid": "firewx-fire-weather",
+  "tags": ["fire", "weather", "nfdrs"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "editable": true,
+  "refresh": "5m",
+  "time": { "from": "now-90d", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "DS",
+        "label": "TimescaleDB",
+        "type": "datasource",
+        "query": "grafana-postgresql-datasource",
+        "current": {},
+        "refresh": 1,
+        "hide": 0
+      },
+      {
+        "name": "device_id",
+        "label": "Station",
+        "type": "query",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+        "query": "SELECT DISTINCT device_id FROM sensors.fire_danger ORDER BY 1",
+        "refresh": 2,
+        "sort": 1,
+        "current": {},
+        "hide": 0
+      },
+      {
+        "name": "fuel_model",
+        "label": "Fuel model",
+        "type": "query",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+        "query": "SELECT DISTINCT fuel_model FROM sensors.fire_danger WHERE device_id = '${device_id}' ORDER BY 1",
+        "refresh": 2,
+        "sort": 1,
+        "current": {},
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Fire danger  —  NFDRS 2016",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "title": "Energy Release Component",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 20 },
+              { "color": "orange", "value": 40 },
+              { "color": "red", "value": 60 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", energy_release_component FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Burning Index",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 20 },
+              { "color": "orange", "value": 40 },
+              { "color": "red", "value": 60 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", burning_index FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Spread Component",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 10 },
+              { "color": "orange", "value": 30 },
+              { "color": "red", "value": 60 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", spread_component FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Ignition Component",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 20 },
+              { "color": "orange", "value": 40 },
+              { "color": "red", "value": 70 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", ignition_component FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Fire danger indices",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 8, "showPoints": "never" }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", spread_component AS \"Spread\", energy_release_component AS \"Energy Release\", burning_index AS \"Burning Index\", ignition_component AS \"Ignition\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Fuel moisture",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Dead fuel moisture",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never" }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", dead_fuel_moisture_1hr AS \"1-hr\", dead_fuel_moisture_10hr AS \"10-hr\", dead_fuel_moisture_100hr AS \"100-hr\", dead_fuel_moisture_1000hr AS \"1000-hr\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Live fuel moisture",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never" }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", live_fuel_moisture_herbaceous AS \"Herbaceous\", live_fuel_moisture_woody AS \"Woody\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Drought and growing season",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 23 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Keetch-Byram Drought Index",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 24 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 800,
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", kbdi AS \"KBDI\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Growing Season Index",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 24 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never" }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", gsi AS \"GSI\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' ORDER BY time"
+        }
+      ]
+    }
+  ]
+}
