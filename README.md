@@ -71,6 +71,22 @@ The pressure is deliberately left out of the model. NFDRS drives the Nelson
 sticks at a fixed pressure, so passing the measured pressure would diverge from
 the reference. The Davis barometer is still useful on the dashboard.
 
+## Metrics
+
+Prometheus metrics on `METRICS_PORT`, labelled by `device_id` and `fuel_model`:
+
+| Metric | Type | Description |
+| --- | --- | --- |
+| `firewx_hours_processed` | counter | Hours of weather turned into fire danger. |
+| `firewx_write_errors` | counter | Failed writes to the database. |
+| `firewx_spread_component` | gauge | Latest spread component. |
+| `firewx_energy_release_component` | gauge | Latest energy release component. |
+| `firewx_burning_index` | gauge | Latest burning index. |
+| `firewx_ignition_component` | gauge | Latest ignition component. |
+| `firewx_spinup` | gauge | `1` while warming up, `0` once settled. |
+
+Plus the standard Go runtime and host metrics from `ootel`.
+
 ## Database
 
 The output tables and the `firewx` role live in the migrations repository. See

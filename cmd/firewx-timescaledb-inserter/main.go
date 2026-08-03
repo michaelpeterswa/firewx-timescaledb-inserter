@@ -89,7 +89,13 @@ func main() {
 	}
 	defer timescaleClient.Close()
 
-	runner, err := fireweather.NewRunner(ctx, c, timescaleClient)
+	metrics, err := fireweather.NewMetrics()
+	if err != nil {
+		slog.Error("could not create metrics", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+
+	runner, err := fireweather.NewRunner(ctx, c, timescaleClient, metrics)
 	if err != nil {
 		slog.Error("could not create runner", slog.String("error", err.Error()))
 		os.Exit(1)

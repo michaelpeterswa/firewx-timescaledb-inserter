@@ -30,6 +30,7 @@ type Runner struct {
 	deviceID  string
 	fuelModel string
 	rainSize  float64
+	metrics   *Metrics
 
 	// cold is true when there is no saved state, so the runner counts the
 	// spin-up hours. A resumed runner is already warm.
@@ -39,7 +40,7 @@ type Runner struct {
 
 // NewRunner builds the driver from the config and restores its state from the
 // database if a checkpoint exists.
-func NewRunner(ctx context.Context, cfg *config.Config, db *timescale.Client) (*Runner, error) {
+func NewRunner(ctx context.Context, cfg *config.Config, db *timescale.Client, metrics *Metrics) (*Runner, error) {
 	fm, err := fuelModelByCode(cfg.FuelModel)
 	if err != nil {
 		return nil, err
@@ -63,6 +64,7 @@ func NewRunner(ctx context.Context, cfg *config.Config, db *timescale.Client) (*
 		deviceID:  cfg.DeviceID,
 		fuelModel: cfg.FuelModel,
 		rainSize:  cfg.RainSizeInches,
+		metrics:   metrics,
 		cold:      true,
 	}
 
@@ -172,9 +174,15 @@ func (r *Runner) processWindow(ctx context.Context, from, to time.Time) (int, er
 		st := r.driver.State()
 		row := r.row(st, reading.Time)
 		if err := r.withTimeout(ctx, func(c context.Context) error { return r.db.UpsertFireDanger(c, row) }); err != nil {
+			r.metrics.recordWriteError(ctx, r.deviceID, r.fuelModel)
 			return 0, err
 		}
 		r.processed++
+		r.metrics.recordHour(ctx, r.deviceID, r.fuelModel)
+		r.metrics.recordRow(ctx, r, rowValues{
+			sc: row.SpreadComponent, erc: row.EnergyReleaseComponent,
+			bi: row.BurningIndex, ic: row.IgnitionComponent, spinup: row.Spinup,
+		})
 		lastTime = reading.Time
 	}
 
