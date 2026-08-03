@@ -67,13 +67,13 @@
   "panels": [
     {
       "type": "row",
-      "title": "Fire danger  —  NFDRS 2016",
+      "title": "Fire danger  —  NFDRS 2016  (thresholds = local season percentiles)",
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
     },
     {
       "type": "stat",
       "title": "Energy Release Component",
-      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
+      "description": "Primary carrier. Colors are this station's May-Oct percentiles: yellow p50 (9), orange p90/High (17), red p97/Extreme (20). Headline is the latest reading.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
       "fieldConfig": {
@@ -85,9 +85,9 @@
             "mode": "absolute",
             "steps": [
               { "color": "green", "value": null },
-              { "color": "yellow", "value": 20 },
-              { "color": "orange", "value": 40 },
-              { "color": "red", "value": 60 }
+              { "color": "yellow", "value": 9 },
+              { "color": "orange", "value": 17 },
+              { "color": "red", "value": 20 }
             ]
           }
         }
@@ -111,7 +111,7 @@
     {
       "type": "stat",
       "title": "Burning Index",
-      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
+      "description": "May-Oct percentiles: yellow ~p50 (7), orange p90 (11), red p97 (13). Headline is the latest reading.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
       "fieldConfig": {
@@ -123,9 +123,9 @@
             "mode": "absolute",
             "steps": [
               { "color": "green", "value": null },
-              { "color": "yellow", "value": 20 },
-              { "color": "orange", "value": 40 },
-              { "color": "red", "value": 60 }
+              { "color": "yellow", "value": 7 },
+              { "color": "orange", "value": 11 },
+              { "color": "red", "value": 13 }
             ]
           }
         }
@@ -149,21 +149,21 @@
     {
       "type": "stat",
       "title": "Spread Component",
-      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
+      "description": "May-Oct percentiles: yellow p50 (0.6), orange p90 (1.1), red p97 (1.2). Weak signal at this maritime site. Headline is the latest reading.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0,
+          "decimals": 1,
           "color": { "mode": "thresholds" },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               { "color": "green", "value": null },
-              { "color": "yellow", "value": 10 },
-              { "color": "orange", "value": 30 },
-              { "color": "red", "value": 60 }
+              { "color": "yellow", "value": 0.6 },
+              { "color": "orange", "value": 1.1 },
+              { "color": "red", "value": 1.2 }
             ]
           }
         }
@@ -187,7 +187,7 @@
     {
       "type": "stat",
       "title": "Ignition Component",
-      "description": "Headline is the latest reading. Sparkline is downsampled to ${interval_main}.",
+      "description": "Probability (%) a firebrand starts a reportable fire. May-Oct percentiles: yellow (1), orange p90 (6), red p97 (11). Headline is the latest reading.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
       "fieldConfig": {
@@ -195,15 +195,14 @@
           "unit": "percent",
           "decimals": 0,
           "min": 0,
-          "max": 100,
           "color": { "mode": "thresholds" },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               { "color": "green", "value": null },
-              { "color": "yellow", "value": 20 },
-              { "color": "orange", "value": 40 },
-              { "color": "red", "value": 70 }
+              { "color": "yellow", "value": 1 },
+              { "color": "orange", "value": 6 },
+              { "color": "red", "value": 11 }
             ]
           }
         }
@@ -226,14 +225,67 @@
     },
     {
       "type": "timeseries",
-      "title": "Fire danger indices",
-      "description": "Peak (MAX) value per ${interval_main} bucket.",
+      "title": "Energy Release Component  —  primary fire-danger carrier",
+      "description": "MAX ERC per ${interval_main} bucket, colored by the station's May-Oct percentile thresholds. The dashed High (p90) and Extreme (p97) lines are recomputed from the full season history on every render, so they self-calibrate as the record grows.",
       "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
-      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 5 },
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 5 },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 8, "showPoints": "never" }
+          "color": { "mode": "thresholds" },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "showPoints": "never", "gradientMode": "opacity", "thresholdsStyle": { "mode": "off" } },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 9 },
+              { "color": "orange", "value": 17 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "High (p90)" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } },
+              { "id": "custom.fillOpacity", "value": 0 },
+              { "id": "custom.lineWidth", "value": 1 },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Extreme (p97)" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } },
+              { "id": "custom.fillOpacity", "value": 0 },
+              { "id": "custom.lineWidth", "value": 1 },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }
+            ]
+          }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), MAX(energy_release_component) AS \"ERC\", (SELECT percentile_cont(0.90) WITHIN GROUP (ORDER BY energy_release_component) FROM sensors.fire_danger WHERE device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup AND extract(month from time) BETWEEN 5 AND 10) AS \"High (p90)\", (SELECT percentile_cont(0.97) WITHIN GROUP (ORDER BY energy_release_component) FROM sensors.fire_danger WHERE device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup AND extract(month from time) BETWEEN 5 AND 10) AS \"Extreme (p97)\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Component indices",
+      "description": "Peak (MAX) per ${interval_main} bucket. Secondary to ERC. Spread is a weak signal at this site.",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never" }
         }
       },
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
@@ -243,7 +295,7 @@
           "datasource": { "type": "grafana-postgresql-datasource", "uid": "${DS}" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), MAX(spread_component) AS \"Spread\", MAX(energy_release_component) AS \"Energy Release\", MAX(burning_index) AS \"Burning Index\", MAX(ignition_component) AS \"Ignition\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
+          "rawSql": "SELECT $__timeGroupAlias(time, '${interval_main}'), MAX(burning_index) AS \"Burning Index\", MAX(ignition_component) AS \"Ignition\", MAX(spread_component) AS \"Spread\" FROM sensors.fire_danger WHERE $__timeFilter(time) AND device_id = '${device_id}' AND fuel_model = '${fuel_model}' AND NOT spinup GROUP BY 1 ORDER BY 1"
         }
       ]
     },
