@@ -4,7 +4,7 @@ go 1.24
 
 require (
 	alpineworks.io/firewx v1.2.0
-	alpineworks.io/firewx/nfdrs v0.3.0
+	alpineworks.io/firewx/nfdrs v0.4.0
 	alpineworks.io/ootel v1.0.4
 	github.com/caarlos0/env/v11 v11.3.1
 	github.com/exaring/otelpgx v0.9.3
@@ -60,8 +60,3 @@ require (
 	google.golang.org/grpc v1.70.0 // indirect
 	google.golang.org/protobuf v1.36.4 // indirect
 )
-
-// nfdrs.Driver.State/SetState is on main but not yet in a published nfdrs tag
-// (v0.3.0 predates it). Bridge to the sibling firewx checkout, which must be on
-// main. Remove this replace and bump the require above once nfdrs is released.
-replace alpineworks.io/firewx/nfdrs => ../../alpineworks/firewx/nfdrs

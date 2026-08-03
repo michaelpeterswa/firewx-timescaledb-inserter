@@ -1,5 +1,7 @@
 alpineworks.io/firewx v1.2.0 h1:+596uvDKfaub/pcKZ+wQiqI5/Z4lVrCLOza29juNTjI=
 alpineworks.io/firewx v1.2.0/go.mod h1:Dvo8zGNi3cbSsJlnGe8NagZBIq5KUghQ5EvfCE0nCTc=
+alpineworks.io/firewx/nfdrs v0.4.0 h1:7m7Oul+nAtwWxop8ApMsb+HkJLGj/nCVAKrQWimR2Xk=
+alpineworks.io/firewx/nfdrs v0.4.0/go.mod h1:aU2k2iDKt5d6O/xCurj6oe7aDogVzqIUzV3qu82WrGQ=
 alpineworks.io/ootel v1.0.4 h1:NZrYyFsk8obdfhbs0g1+XPXotLdrLO+iJfFRQvfkdfM=
 alpineworks.io/ootel v1.0.4/go.mod h1:ZCKCBy2Q0wVPO03iSSTfbv+GcL/5lU0d+SPH8hTwd3k=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
